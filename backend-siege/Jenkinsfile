@@ -1,0 +1,20 @@
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+        stage('Install dependencies') {
+            steps { dir('backend-siege') { sh 'npm ci' } }
+        }
+        stage('Run tests') {
+            steps { dir('backend-siege') { sh 'npm test' } }
+        }
+        stage('Build Docker image') {
+            steps { dir('backend-siege') { sh 'docker build -t futurekawa-backend-siege:${BUILD_NUMBER} .' } }
+        }
+    }
+    post {
+        success { echo 'FutureKawa backend siège : pipeline terminée avec succès.' }
+    }
+}

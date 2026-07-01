@@ -1,0 +1,12 @@
+services:
+  backend-siege:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: development
+      DATA_SOURCE: postgres
+      USE_MOCK: "false"
+      DATABASE_URL: postgres://futurekawa:futurekawa@host.docker.internal:5432/futurekawa
+      FRONTEND_URL: http://localhost:5173

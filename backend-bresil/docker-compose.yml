@@ -1,0 +1,64 @@
+# docker-compose.yml – Backend Brésil
+services:
+
+  # Base de données PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: futurekawa-postgres-bresil
+    environment:
+      POSTGRES_DB:       futurekawa_bresil
+      POSTGRES_USER:     futurekawa
+      POSTGRES_PASSWORD: futurekawa_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U futurekawa -d futurekawa_bresil"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Broker MQTT Mosquitto
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: futurekawa-mosquitto-bresil
+    ports:
+      - "1884:1883"
+      - "9002:9001"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    healthcheck:
+      test: ["CMD", "mosquitto_pub", "-h", "localhost", "-t", "test", "-m", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Backend Brésil
+  api:
+    build: .
+    container_name: futurekawa-api-bresil
+    environment:
+      PORT:                3001
+      PAYS:                Bresil
+      TEMP_IDEALE:         29
+      HUMIDITE_IDEALE:     55
+      TOLERANCE_TEMP:      3
+      TOLERANCE_HUMIDITE:  2
+      MAX_JOURS_STOCKAGE:  365
+      EMAIL_RESPONSABLE:   responsable.bresil@futurekawa.com
+      DATABASE_URL:        postgres://futurekawa:futurekawa_password@postgres:5432/futurekawa_bresil
+      MQTT_BROKER:         mqtt://mosquitto:1883
+      MQTT_TOPIC:          futurekawa/bresil/mesures
+      ALERTING_URL:        http://host.docker.internal:4000
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

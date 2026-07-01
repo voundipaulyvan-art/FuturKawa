@@ -1,0 +1,56 @@
+# docker-compose.yml – Backend Colombie
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: futurekawa-postgres-colombie
+    environment:
+      POSTGRES_DB:       futurekawa_colombie
+      POSTGRES_USER:     futurekawa
+      POSTGRES_PASSWORD: futurekawa_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U futurekawa -d futurekawa_colombie"]
+      interval: 10s
+      timeout:  5s
+      retries:  5
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: futurekawa-mosquitto-colombie
+    ports:
+      - "1885:1883"
+      - "9003:9001"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -t '$$SYS/#' -C 1 -i healthcheck -W 3"]
+      interval: 10s
+      timeout:  5s
+      retries:  5
+
+  api:
+    build: .
+    container_name: futurekawa-api-colombie
+    ports:
+      - "3003:3003"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: futurekawa_colombie
+      DB_USER: futurekawa
+      DB_PASSWORD: futurekawa_password
+      MQTT_BROKER_URL: mqtt://mosquitto:1883
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  postgres_data:

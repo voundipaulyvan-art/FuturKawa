@@ -1,0 +1,16 @@
+services:
+  backend-siege:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: development
+      DATA_SOURCE: countries
+      USE_MOCK: "false"
+      DATABASE_URL: postgres://futurekawa:futurekawa@host.docker.internal:5432/futurekawa
+      FRONTEND_URL: http://localhost:5173
+      BRAZIL_API_URL: http://host.docker.internal:3001/api
+      ECUADOR_API_URL: http://host.docker.internal:3002/api
+      COLOMBIA_API_URL: http://host.docker.internal:3003/api
+      REQUEST_TIMEOUT: 5000

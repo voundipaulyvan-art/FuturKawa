@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { createLot, deleteLot, getLotById, getLots, updateLot } from '../controllers/lotsController.js';
+import { getLotMeasures } from '../controllers/measuresController.js';
+const router = Router();
+router.get('/', getLots);
+router.post('/', createLot);
+router.get('/:id/measures', getLotMeasures);
+router.get('/:id', getLotById);
+router.patch('/:id', updateLot);
+router.delete('/:id', deleteLot);
+export default router;
