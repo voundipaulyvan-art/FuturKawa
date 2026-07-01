@@ -1,181 +1,372 @@
-# FutureKawa
+# ☕ FuturKawa — Système de Supervision IoT
 
-Application de supervision des lots de café vert pour le siège FutureKawa.
+> Solution applicative de suivi des stocks et des conditions de stockage des grains de café vert, multi-pays, intégrant un dispositif IoT.
+>
+> **MSPR Bloc 4 — RNCP35584 — EPSI**
 
-Le projet contient :
+---
 
-- un frontend React/Vite dans `Frontend/` ;
-- un backend Express dans `backend-siege/` ;
-- une base PostgreSQL native installée sur la machine ;
-- un `docker-compose.yml` pour lancer frontend et backend.
+## 👥 Équipe
 
-Le frontend est connecté au backend siège. Les données métier principales ne sont plus seulement mockées : lots, alertes, mesures, capteurs, dashboard, paramètres et services passent par l’API backend et PostgreSQL.
+| Membre | Rôle |
+|--------|------|
+| **Paul Yvan** | Chef de projet · Module IoT · Service Alerting · Backend Colombie |
+| **Joyce** | Backend Équateur |
+| **Daniel** | Backend Brésil |
+| **Ismail & Siata** | Backend Siège |
+| **5ème membre** | Frontend React |
 
-## Architecture
+---
 
-```text
-Futurekawa/
-├── Frontend/                # Interface React/Vite
-├── backend-siege/           # API Express du siège
-│   ├── db/init.sql          # Schéma PostgreSQL et données initiales
-│   └── scripts/             # Scripts d’initialisation PostgreSQL natif
-├── docker-compose.yml       # Lance frontend + backend
-└── README.md
+## 🏗️ Architecture Globale
+
+```
+FuturKawa/
+├── alerting-service/          ← Service d'alerting IoT (MQTT + Email + API REST)
+├── backend-bresil/            ← Backend pays Brésil (Node.js + PostgreSQL + MQTT)
+├── backend-equateur/          ← Backend pays Équateur (Node.js + PostgreSQL + MQTT)
+├── backend-colombie/          ← Backend pays Colombie (Node.js + PostgreSQL + MQTT)
+├── backend-siege/             ← Backend central Siège (agrégation des 3 pays)
+├── Frontend/                  ← Interface Web React (Vite)
+├── docker-compose.yml         ← Orchestration globale (optionnel)
+├── start_futurekawa.bat       ← Script de démarrage automatique (Windows)
+└── README.md                  ← Ce fichier
 ```
 
-## Technologies
+### Flux de données
 
-- React
-- Vite
-- Node.js
-- Express
-- PostgreSQL
-- Docker Compose
-- Swagger
-- Jest / Supertest
-
-## Base de données
-
-Le projet utilise PostgreSQL installé sur la machine, pas une image PostgreSQL Docker.
-
-Base :
-
-```text
-futurekawa
+```
+ESP8266 (IoT)
+    │
+    │ MQTT (température + humidité)
+    ▼
+Broker Mosquitto (local au pays)
+    │
+    ├──► Backend Pays (Node.js + PostgreSQL)
+    │         │ API REST
+    │         ▼
+    │    Backend Siège (agrégation)
+    │         │ API REST
+    │         ▼
+    │      Frontend React
+    │
+    └──► Service Alerting
+              │
+              ├──► Email (Nodemailer)
+              └──► Notifications Frontend (polling 8s)
 ```
 
-Utilisateur :
+---
 
-```text
-futurekawa
-```
+## 🌍 Backends Pays
 
-URL locale :
+Chaque pays dispose d'un backend indépendant et conteneurisé comprenant :
+- Une **API REST** (Node.js + Express)
+- Une **base de données SQL** (PostgreSQL 15)
+- Un **broker MQTT** (Mosquitto)
+- Un **mécanisme d'alerting** (email + règles)
 
-```text
-postgres://futurekawa:futurekawa@localhost:5432/futurekawa
-```
+### Ports et URLs
 
-Quand le backend tourne dans Docker, il se connecte au PostgreSQL de la machine avec :
+| Service | Port | URL |
+|---------|------|-----|
+| Backend Siège | 3000 | http://localhost:3000/api |
+| Backend Brésil | 3001 | http://localhost:3001/api |
+| Backend Équateur | 3002 | http://localhost:3002/api |
+| Backend Colombie | 3003 | http://localhost:3003/api |
+| Service Alerting | 4000 | http://localhost:4000/api |
+| Frontend | 5173 | http://localhost:5173 |
 
-```text
-postgres://futurekawa:futurekawa@host.docker.internal:5432/futurekawa
-```
+### Swagger (Documentation API)
 
-Tables principales :
+| Service | Swagger URL |
+|---------|-------------|
+| Siège | http://localhost:3000/api-docs |
+| Brésil | http://localhost:3001/api-docs |
+| Équateur | http://localhost:3002/api-docs |
+| Colombie | http://localhost:3003/api-docs |
 
-- `lots`
-- `measures`
-- `alerts`
-- `mesures_capteurs`
+### Seuils IoT par pays
 
-Initialiser PostgreSQL :
+| Pays | Temp. idéale | Tolérance | Humidité idéale | Tolérance |
+|------|-------------|-----------|-----------------|-----------|
+| Brésil | 29°C | ±3°C | 55% | ±2% |
+| Équateur | 31°C | ±3°C | 60% | ±2% |
+| Colombie | 26°C | ±3°C | 80% | ±2% |
+
+---
+
+## 🚀 Installation et Démarrage
+
+### Prérequis
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installé et lancé
+- [Node.js 18+](https://nodejs.org/) installé
+- [Git](https://git-scm.com/) installé
+
+### 1. Cloner le projet
 
 ```bash
-sh backend-siege/scripts/setup-native-postgres.sh
+git clone https://github.com/voundipaulyvan-art/FuturKawa.git
+cd FuturKawa
 ```
 
-## Lancement avec Docker
+### 2. Démarrage automatique (Windows)
 
-Depuis la racine :
+Double-cliquer sur `start_futurekawa.bat` — le script démarre automatiquement tous les services.
 
+### 3. Démarrage manuel
+
+#### Backend Brésil
 ```bash
-docker compose up --build
+cd backend-bresil
+docker compose up -d
 ```
 
-URLs :
+#### Backend Équateur
+```bash
+cd backend-equateur
+# Copier .env.example en .env et configurer
+cp .env.example .env
+docker compose up -d
+```
 
-- Frontend : http://localhost:5173
-- Backend : http://localhost:3000
-- Swagger : http://localhost:3000/api-docs
-- Health check : http://localhost:3000/api/health
+#### Backend Colombie
+```bash
+cd backend-colombie
+docker compose up -d
+```
 
-## Lancement manuel
-
-Backend :
-
+#### Backend Siège
 ```bash
 cd backend-siege
-npm install
-npm run dev
+cp .env.example .env
+docker compose up -d
 ```
 
-Frontend :
+#### Service Alerting
+```bash
+cd alerting-service
+# Créer le fichier .env avec vos credentials SMTP
+npm install
+node test-alerting.js
+```
 
+#### Frontend
 ```bash
 cd Frontend
 npm install
 npm run dev
 ```
 
-## Connexion
+---
 
-Authentification de démonstration :
+## 📡 Module IoT
 
-```text
-Email: admin@futurekawa.com
-Mot de passe: admin123
+### Matériel
+
+- **Microcontrôleur** : ESP8266 (NodeMCU)
+- **Capteur** : DHT11 (température + humidité)
+- **Réseau** : WiFi (hotspot iPhone recommandé pour les tests)
+
+### Configuration MQTT
+
+| Paramètre | Valeur |
+|-----------|--------|
+| Broker | 172.20.10.4:1883 (hotspot) |
+| Topic Équateur | futurekawa/equateur/mesure |
+| Topic Brésil | futurekawa/bresil/mesure |
+| Topic Colombie | futurekawa/colombie/mesure |
+
+### Format du payload MQTT
+
+```json
+{
+  "pays": "Equateur",
+  "temperature": 31.5,
+  "humidite": 60.2,
+  "statut": "OK"
+}
 ```
 
-## Fonctionnalités connectées
+---
 
-- Dashboard alimenté par PostgreSQL
-- Gestion des lots avec création réelle dans `lots`
-- Détail d’un lot avec historique `measures`
-- Envoi de mesures capteurs dans `mesures_capteurs`
-- Création automatique d’alertes dans `alerts` si les seuils sont dépassés
-- Résolution des alertes en base
-- Paramètres et état des services via le backend
+## 🔔 Service Alerting
 
-## Commandes de vérification
+Le service alerting (`alerting-service/test-alerting.js`) est un service Node.js qui :
 
-Voir les lots :
+1. **Écoute** les messages MQTT du broker
+2. **Vérifie** les seuils température/humidité
+3. **Envoie** un email HTML si anomalie détectée (cooldown 60s)
+4. **Stocke** les notifications en mémoire
+5. **Expose** une API REST sur le port 4000
 
-```bash
-curl http://localhost:3000/api/lots
+### Endpoints Alerting
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| GET | /api/notifications | Liste des notifications |
+| GET | /api/notifications/count | Nombre non lues |
+| PATCH | /api/notifications/:id/lue | Marquer comme lue |
+| GET | /api/sensors | Info capteur ESP8266 |
+| POST | /api/sensors/measures | Enregistrer une mesure |
+| GET | /api/alerts | Liste des alertes |
+| POST | /api/notifications/test | Injecter une notification de test |
+
+### Variables d'environnement (.env)
+
+```env
+MQTT_BROKER=mqtt://172.20.10.3:1883
+MQTT_TOPIC=futurekawa/equateur/mesure
+TEMP_IDEAL=31
+TEMP_TOLERANCE=3
+HUM_IDEAL=60
+HUM_TOLERANCE=2
+SMTP_USER=votre@gmail.com
+SMTP_PASSWORD=votre_app_password
+EMAIL_FROM=FutureKawa Alerting <votre@gmail.com>
+EMAIL_TO=destinataire@gmail.com
+COOLDOWN_SECONDS=60
+ALERTING_PORT=4000
 ```
 
-Voir les mesures capteurs :
+---
 
-```bash
-curl http://localhost:3000/api/measures/sensors
-```
+## 🗄️ Structure Base de Données
 
-Voir les alertes :
-
-```bash
-curl http://localhost:3000/api/alerts
-```
-
-Vérifier PostgreSQL :
-
-```bash
-PGPASSWORD=futurekawa /Library/PostgreSQL/18/bin/psql -h localhost -U futurekawa -d futurekawa
-```
-
-Puis :
+Chaque backend pays utilise le même schéma PostgreSQL :
 
 ```sql
-\dt
-SELECT * FROM lots;
-SELECT * FROM measures;
-SELECT * FROM alerts;
-SELECT * FROM mesures_capteurs;
+-- Exploitations caféières
+exploitations (id, nom, pays, created_at)
+
+-- Entrepôts
+entrepots (id, nom, localisation, exploitation_id, created_at)
+
+-- Lots de café vert
+lots (id, id_unique, pays, exploitation_id, entrepot_id,
+      date_stockage, statut, qualite, quantite_kg, created_at)
+
+-- Mesures IoT (température + humidité)
+mesures (id, entrepot_id, lot_id, temperature, humidite, date_mesure)
+
+-- Alertes qualité et péremption
+alertes (id, type, message, niveau, statut, lot_id,
+         entrepot_id, email_envoye, created_at, resolved_at)
 ```
 
-## Tests
+### Accès DBeaver
 
-Backend :
+| Pays | Host | Port | Base | User | Password |
+|------|------|------|------|------|----------|
+| Équateur | localhost | 5433 | futurekawa_equateur | futurekawa | futurekawa_password |
+| Brésil | localhost | 5434 | futurekawa_bresil | futurekawa | futurekawa_password |
+| Colombie | localhost | 5435 | futurekawa_colombie | futurekawa | futurekawa_password |
+
+---
+
+## 🧪 Tests
+
+### Lancer les tests du backend siège
 
 ```bash
 cd backend-siege
 npm test
 ```
 
-Frontend :
+### Lancer les tests d'un backend pays
 
 ```bash
-cd Frontend
-npm run build
+cd backend-equateur
+npm test
 ```
 
+### Tester l'API alerting manuellement
+
+```bash
+# Injecter une notification de test
+curl -X POST http://localhost:4000/api/notifications/test
+
+# Vérifier les notifications
+curl http://localhost:4000/api/notifications
+
+# Vérifier la santé du service
+curl http://localhost:4000/api/health
+```
+
+### Tester un backend pays
+
+```bash
+# Lister les lots
+curl http://localhost:3003/api/lots
+
+# Santé du service
+curl http://localhost:3003/api/health
+
+# Dashboard
+curl http://localhost:3003/api/dashboard
+```
+
+---
+
+## 🔧 Dépannage
+
+### Les conteneurs ne démarrent pas
+
+```bash
+# Vérifier l'état des conteneurs
+docker ps -a
+
+# Voir les logs d'un conteneur
+docker logs futurekawa-api-colombie
+
+# Redémarrer tous les conteneurs
+docker compose down
+docker compose up -d
+```
+
+### Conflit de ports
+
+```bash
+# Libérer le port 5432 (Windows)
+net stop winnat
+net start winnat
+```
+
+### Service Mosquitto Windows vs Docker
+
+Si Mosquitto Windows tourne déjà sur le port 1883 :
+```bash
+# Arrêter le service Windows Mosquitto
+net stop mosquitto
+```
+
+---
+
+## 📋 Livrables MSPR
+
+| # | Livrable | Statut |
+|---|----------|--------|
+| 1 | Backend pays exemple conteneurisé | ✅ Équateur + Brésil + Colombie |
+| 2 | Backend siège + Frontend Web | ✅ Opérationnel |
+| 3 | Prototype module IoT | ✅ ESP8266 + DHT11 |
+| 4 | Documentation technique | 🔄 En cours |
+| 5 | Pipelines CI/CD Jenkins | 🔄 En cours |
+| 6 | Tests manuels | ✅ Disponibles |
+| 7 | Code source Git | ✅ Ce repository |
+| 8 | Documentation utilisateur | 🔄 En cours |
+| 9 | Schéma automatisation | 🔄 En cours |
+| 10 | Questionnaire phase 2 | 🔄 En cours |
+
+---
+
+## 🔗 Liens Utiles
+
+- **Repository GitHub** : https://github.com/voundipaulyvan-art/FuturKawa
+- **Docker Desktop** : https://www.docker.com/products/docker-desktop/
+- **Documentation MQTT** : https://mosquitto.org/documentation/
+- **Documentation PostgreSQL** : https://www.postgresql.org/docs/
+
+---
+
+*FuturKawa — MSPR Bloc 4 RNCP35584 — EPSI Paris | Juillet 2026*
