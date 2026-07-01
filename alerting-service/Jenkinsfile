@@ -25,20 +25,26 @@ pipeline {
 
         stage('Install dependencies') {
             steps {
-                sh 'npm ci'
+                dir('alerting-service') {
+                    sh 'npm ci'
+                }
             }
         }
 
         stage('Unit Tests') {
             steps {
-                sh 'npm test || echo "Pas de tests configures pour le moment"'
+                dir('alerting-service') {
+                    sh 'npm test || echo "Pas de tests configures pour le moment"'
+                }
             }
         }
 
         stage('Build Docker image') {
             steps {
-                sh "docker build -t ${IMAGE_TAG} -f Dockerfile ."
-                sh "docker tag ${IMAGE_TAG} futurkawa/${SERVICE_NAME}:latest"
+                dir('alerting-service') {
+                    sh "docker build -t ${IMAGE_TAG} -f Dockerfile ."
+                    sh "docker tag ${IMAGE_TAG} futurkawa/${SERVICE_NAME}:latest"
+                }
             }
         }
     }
