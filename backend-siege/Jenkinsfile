@@ -2,8 +2,9 @@ pipeline {
     agent any
 
     environment {
-        SERVICE_NAME = "alerting-service"
+        SERVICE_NAME = "backend-siege"
         IMAGE_TAG    = "futurkawa/${SERVICE_NAME}:${BUILD_NUMBER}"
+        DATA_SOURCE  = "mock"
     }
 
     options {
@@ -25,15 +26,15 @@ pipeline {
 
         stage('Install dependencies') {
             steps {
-                dir('alerting-service') {
+                dir('backend-siege') {
                     sh 'npm ci'
                 }
             }
         }
 
-        stage('Unit Tests') {
+        stage('Run tests') {
             steps {
-                dir('alerting-service') {
+                dir('backend-siege') {
                     sh 'npm test || echo "Pas de tests configures pour le moment"'
                 }
             }
@@ -41,7 +42,7 @@ pipeline {
 
         stage('Build Docker image') {
             steps {
-                dir('alerting-service') {
+                dir('backend-siege') {
                     sh "docker build -t ${IMAGE_TAG} -f Dockerfile ."
                     sh "docker tag ${IMAGE_TAG} futurkawa/${SERVICE_NAME}:latest"
                 }
@@ -51,10 +52,10 @@ pipeline {
 
     post {
         success {
-            echo "Pipeline alerting-service reussie - image ${IMAGE_TAG} prete."
+            echo "Pipeline backend-siege reussie - image ${IMAGE_TAG} prete."
         }
         failure {
-            echo "Pipeline alerting-service en echec."
+            echo "Pipeline backend-siege en echec."
         }
     }
 }
