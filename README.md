@@ -1,4 +1,4 @@
-# ☕ FuturKawa — Système de Supervision IoT
+# FuturKawa — Système de Supervision IoT
 
 > Solution applicative de suivi des stocks et des conditions de stockage des grains de café vert, multi-pays, intégrant un dispositif IoT.
 >
@@ -6,7 +6,7 @@
 
 ---
 
-## 👥 Équipe
+##  Équipe
 
 | Membre | Rôle |
 |--------|------|
@@ -18,7 +18,7 @@
 
 ---
 
-## 🏗️ Architecture Globale
+## Architecture Globale
 
 ```
 FuturKawa/
@@ -58,7 +58,7 @@ Broker Mosquitto (local au pays)
 
 ---
 
-## 🌍 Backends Pays
+## Backends Pays
 
 Chaque pays dispose d'un backend indépendant et conteneurisé comprenant :
 - Une **API REST** (Node.js + Express)
@@ -96,7 +96,7 @@ Chaque pays dispose d'un backend indépendant et conteneurisé comprenant :
 
 ---
 
-## 🚀 Installation et Démarrage
+## Installation et Démarrage
 
 ### Prérequis
 
@@ -161,7 +161,7 @@ npm run dev
 
 ---
 
-## 📡 Module IoT
+## Module IoT
 
 ### Matériel
 
@@ -191,7 +191,7 @@ npm run dev
 
 ---
 
-## 🔔 Service Alerting
+## Service Alerting
 
 Le service alerting (`alerting-service/test-alerting.js`) est un service Node.js qui :
 
@@ -232,7 +232,7 @@ ALERTING_PORT=4000
 
 ---
 
-## 🗄️ Structure Base de Données
+## Structure Base de Données
 
 Chaque backend pays utilise le même schéma PostgreSQL :
 
@@ -265,7 +265,7 @@ alertes (id, type, message, niveau, statut, lot_id,
 
 ---
 
-## 🧪 Tests
+## Tests
 
 ### Lancer les tests du backend siège
 
@@ -309,7 +309,7 @@ curl http://localhost:3003/api/dashboard
 
 ---
 
-## 🔧 Dépannage
+## Dépannage
 
 ### Les conteneurs ne démarrent pas
 
@@ -343,24 +343,24 @@ net stop mosquitto
 
 ---
 
-## 📋 Livrables MSPR
+## Livrables MSPR
 
 | # | Livrable | Statut |
 |---|----------|--------|
-| 1 | Backend pays exemple conteneurisé | ✅ Équateur + Brésil + Colombie |
-| 2 | Backend siège + Frontend Web | ✅ Opérationnel |
-| 3 | Prototype module IoT | ✅ ESP8266 + DHT11 |
-| 4 | Documentation technique | 🔄 En cours |
-| 5 | Pipelines CI/CD Jenkins | 🔄 En cours |
-| 6 | Tests manuels | ✅ Disponibles |
-| 7 | Code source Git | ✅ Ce repository |
-| 8 | Documentation utilisateur | 🔄 En cours |
-| 9 | Schéma automatisation | 🔄 En cours |
-| 10 | Questionnaire phase 2 | 🔄 En cours |
+| 1 | Backend pays exemple conteneurisé | Équateur + Brésil + Colombie |
+| 2 | Backend siège + Frontend Web | Opérationnel |
+| 3 | Prototype module IoT | ESP8266 + DHT11 |
+| 4 | Documentation technique | En cours |
+| 5 | Pipelines CI/CD Jenkins | En cours |
+| 6 | Tests manuels | Disponibles |
+| 7 | Code source Git | Ce repository |
+| 8 | Documentation utilisateur | En cours |
+| 9 | Schéma automatisation | En cours |
+| 10 | Questionnaire phase 2 | En cours |
 
 ---
 
-## 🔗 Liens Utiles
+## Liens Utiles
 
 - **Repository GitHub** : https://github.com/voundipaulyvan-art/FuturKawa
 - **Docker Desktop** : https://www.docker.com/products/docker-desktop/
