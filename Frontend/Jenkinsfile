@@ -39,6 +39,14 @@ pipeline {
             }
         }
 
+        stage('Code Quality') {
+            steps {
+                dir('Frontend') {
+                    sh 'npm audit --audit-level=critical || echo "Vulnerabilites critiques detectees - voir rapport ci-dessus"'
+                }
+            }
+        }
+
         stage('Build (Vite)') {
             steps {
                 dir('Frontend') {
@@ -61,6 +69,15 @@ pipeline {
                 }
             }
         }
+
+        stage('Package artefact') {
+            steps {
+                dir('Frontend') {
+                    sh "docker save ${IMAGE_TAG} -o ${SERVICE_NAME}-${BUILD_NUMBER}.tar"
+                    archiveArtifacts artifacts: "${SERVICE_NAME}-${BUILD_NUMBER}.tar", fingerprint: true
+                }
+            }
+        }
     }
 
     post {
@@ -69,6 +86,11 @@ pipeline {
         }
         failure {
             echo "Pipeline frontend en echec."
+        }
+        always {
+            dir('Frontend') {
+                sh "rm -f ${SERVICE_NAME}-${BUILD_NUMBER}.tar || true"
+            }
         }
     }
 }
