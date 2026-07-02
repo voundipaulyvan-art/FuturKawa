@@ -55,6 +55,14 @@ PORT=3003
             }
         }
 
+        stage('Code Quality') {
+            steps {
+                dir('backend-colombie') {
+                    sh 'npm audit --audit-level=critical || echo "Vulnerabilites critiques detectees - voir rapport ci-dessus"'
+                }
+            }
+        }
+
         stage('Unit & API Tests') {
             steps {
                 dir('backend-colombie') {
@@ -71,6 +79,15 @@ PORT=3003
                 }
             }
         }
+
+        stage('Package artefact') {
+            steps {
+                dir('backend-colombie') {
+                    sh "docker save ${IMAGE_TAG} -o ${SERVICE_NAME}-${BUILD_NUMBER}.tar"
+                    archiveArtifacts artifacts: "${SERVICE_NAME}-${BUILD_NUMBER}.tar", fingerprint: true
+                }
+            }
+        }
     }
 
     post {
@@ -79,6 +96,11 @@ PORT=3003
         }
         failure {
             echo "Pipeline backend-colombie en echec."
+        }
+        always {
+            dir('backend-colombie') {
+                sh "rm -f ${SERVICE_NAME}-${BUILD_NUMBER}.tar || true"
+            }
         }
     }
 }
