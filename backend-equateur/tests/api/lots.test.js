@@ -1,12 +1,13 @@
 // tests/api/lots.test.js
 process.env.NODE_ENV = 'test';
 require('dotenv').config({ path: '.env.test' });
-
 const request = require('supertest');
 const app     = require('../../src/app');
 
-describe('API /api/lots', () => {
+// ID unique généré à chaque exécution pour éviter les conflits entre runs successifs
+const LOT_TEST_ID = `LOT-EQ-TEST-${Date.now()}`;
 
+describe('API /api/lots', () => {
   test('GET /api/lots — doit retourner la liste des lots', async () => {
     const res = await request(app).get('/api/lots');
     expect(res.statusCode).toBe(200);
@@ -44,14 +45,14 @@ describe('API /api/lots', () => {
     const res = await request(app)
       .post('/api/lots')
       .send({
-        id_unique:       'LOT-EQ-TEST-JEST',
+        id_unique:       LOT_TEST_ID,
         exploitation_id: 1,
         entrepot_id:     1,
         qualite:         'Standard',
       });
     expect(res.statusCode).toBe(201);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.id_unique).toBe('LOT-EQ-TEST-JEST');
+    expect(res.body.data.id_unique).toBe(LOT_TEST_ID);
   });
 
   test('POST /api/lots — doit retourner 400 si champs manquants', async () => {
@@ -66,7 +67,7 @@ describe('API /api/lots', () => {
     const res = await request(app)
       .post('/api/lots')
       .send({
-        id_unique:       'LOT-EQ-TEST-JEST',
+        id_unique:       LOT_TEST_ID,
         exploitation_id: 1,
         entrepot_id:     1,
         qualite:         'Standard',
@@ -74,5 +75,4 @@ describe('API /api/lots', () => {
     expect(res.statusCode).toBe(409);
     expect(res.body.success).toBe(false);
   });
-
 });
