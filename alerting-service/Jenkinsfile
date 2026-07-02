@@ -31,6 +31,14 @@ pipeline {
             }
         }
 
+        stage('Code Quality') {
+            steps {
+                dir('alerting-service') {
+                    sh 'npm audit --audit-level=critical || echo "Vulnerabilites critiques detectees - voir rapport ci-dessus"'
+                }
+            }
+        }
+
         stage('Unit Tests') {
             steps {
                 dir('alerting-service') {
@@ -47,6 +55,15 @@ pipeline {
                 }
             }
         }
+
+        stage('Package artefact') {
+            steps {
+                dir('alerting-service') {
+                    sh "docker save ${IMAGE_TAG} -o ${SERVICE_NAME}-${BUILD_NUMBER}.tar"
+                    archiveArtifacts artifacts: "${SERVICE_NAME}-${BUILD_NUMBER}.tar", fingerprint: true
+                }
+            }
+        }
     }
 
     post {
@@ -55,6 +72,11 @@ pipeline {
         }
         failure {
             echo "Pipeline alerting-service en echec."
+        }
+        always {
+            dir('alerting-service') {
+                sh "rm -f ${SERVICE_NAME}-${BUILD_NUMBER}.tar || true"
+            }
         }
     }
 }
