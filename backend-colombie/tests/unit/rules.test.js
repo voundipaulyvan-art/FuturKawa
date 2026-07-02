@@ -5,57 +5,54 @@ const { verifierSeuils, verifierPeremption } = require('../../src/alerting/rules
 // Tests de verifierSeuils
 // ============================================================
 describe('verifierSeuils', () => {
-
   test('doit retourner alerte=false si conditions conformes', () => {
-    const result = verifierSeuils(31, 60);
+    const result = verifierSeuils(26, 80);
     expect(result.alerte).toBe(false);
     expect(result.message).toBe('Conditions conformes');
   });
 
   test('doit retourner alerte=true si température trop haute', () => {
-    const result = verifierSeuils(45, 60);
+    const result = verifierSeuils(45, 80);
     expect(result.alerte).toBe(true);
     expect(result.message).toContain('Température');
   });
 
   test('doit retourner alerte=true si température trop basse', () => {
-    const result = verifierSeuils(20, 60);
+    const result = verifierSeuils(10, 80);
     expect(result.alerte).toBe(true);
     expect(result.message).toContain('Température');
   });
 
   test('doit retourner alerte=true si humidité trop haute', () => {
-    const result = verifierSeuils(31, 90);
+    const result = verifierSeuils(26, 95);
     expect(result.alerte).toBe(true);
     expect(result.message).toContain('Humidité');
   });
 
   test('doit retourner alerte=true si humidité trop basse', () => {
-    const result = verifierSeuils(31, 40);
+    const result = verifierSeuils(26, 50);
     expect(result.alerte).toBe(true);
     expect(result.message).toContain('Humidité');
   });
 
   test('doit retourner alerte=true si température ET humidité hors plage', () => {
-    const result = verifierSeuils(45, 90);
+    const result = verifierSeuils(45, 95);
     expect(result.alerte).toBe(true);
     expect(result.message).toContain('Température');
     expect(result.message).toContain('Humidité');
   });
 
   test('doit accepter les valeurs limites de tolérance', () => {
-    // Équateur : 31°C ±3 → [28, 34] / 60% ±2 → [58, 62]
-    expect(verifierSeuils(28, 58).alerte).toBe(false); // limite basse
-    expect(verifierSeuils(34, 62).alerte).toBe(false); // limite haute
+    // Colombie : 26°C ±3 → [23, 29] / 80% ±2 → [78, 82]
+    expect(verifierSeuils(23, 78).alerte).toBe(false); // limite basse
+    expect(verifierSeuils(29, 82).alerte).toBe(false); // limite haute
   });
-
 });
 
 // ============================================================
 // Tests de verifierPeremption
 // ============================================================
 describe('verifierPeremption', () => {
-
   test('doit retourner alerte=false si lot récent', () => {
     const dateRecente = new Date();
     dateRecente.setDate(dateRecente.getDate() - 10); // il y a 10 jours
@@ -85,5 +82,4 @@ describe('verifierPeremption', () => {
     const result = verifierPeremption(date366);
     expect(result.alerte).toBe(true);
   });
-
 });
