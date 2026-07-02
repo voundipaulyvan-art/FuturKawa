@@ -1,0 +1,74 @@
+pipeline {
+    agent any
+
+    environment {
+        SERVICE_NAME = "frontend"
+        IMAGE_TAG    = "futurkawa/${SERVICE_NAME}:${BUILD_NUMBER}"
+    }
+
+    options {
+        timestamps()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    tools {
+        nodejs "NodeJS-18"
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Prepare .env') {
+            steps {
+                dir('Frontend') {
+                    writeFile file: '.env', text: 'VITE_API_BASE_URL=http://localhost:3000/api\n'
+                }
+            }
+        }
+
+        stage('Install dependencies') {
+            steps {
+                dir('Frontend') {
+                    sh 'npm ci'
+                }
+            }
+        }
+
+        stage('Build (Vite)') {
+            steps {
+                dir('Frontend') {
+                    sh 'npm run build'
+                }
+            }
+        }
+
+        stage('Archive dist/') {
+            steps {
+                archiveArtifacts artifacts: 'Frontend/dist/**', fingerprint: true
+            }
+        }
+
+        stage('Build Docker image (nginx)') {
+            steps {
+                dir('Frontend') {
+                    sh "docker build -t ${IMAGE_TAG} -f Dockerfile ."
+                    sh "docker tag ${IMAGE_TAG} futurkawa/${SERVICE_NAME}:latest"
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline frontend reussie - image ${IMAGE_TAG} prete."
+        }
+        failure {
+            echo "Pipeline frontend en echec."
+        }
+    }
+}
