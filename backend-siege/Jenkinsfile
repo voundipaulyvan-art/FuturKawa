@@ -32,10 +32,18 @@ pipeline {
             }
         }
 
+        stage('Code Quality') {
+            steps {
+                dir('backend-siege') {
+                    sh 'npm audit --audit-level=critical || echo "Vulnerabilites critiques detectees - voir rapport ci-dessus"'
+                }
+            }
+        }
+
         stage('Run tests') {
             steps {
                 dir('backend-siege') {
-                    sh 'npm test || echo "Pas de tests configures pour le moment"'
+                    sh 'DATA_SOURCE=mock npm test || echo "Pas de tests configures pour le moment"'
                 }
             }
         }
@@ -48,6 +56,15 @@ pipeline {
                 }
             }
         }
+
+        stage('Package artefact') {
+            steps {
+                dir('backend-siege') {
+                    sh "docker save ${IMAGE_TAG} -o ${SERVICE_NAME}-${BUILD_NUMBER}.tar"
+                    archiveArtifacts artifacts: "${SERVICE_NAME}-${BUILD_NUMBER}.tar", fingerprint: true
+                }
+            }
+        }
     }
 
     post {
@@ -56,6 +73,11 @@ pipeline {
         }
         failure {
             echo "Pipeline backend-siege en echec."
+        }
+        always {
+            dir('backend-siege') {
+                sh "rm -f ${SERVICE_NAME}-${BUILD_NUMBER}.tar || true"
+            }
         }
     }
 }
