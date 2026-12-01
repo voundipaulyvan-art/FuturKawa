@@ -4,6 +4,24 @@
 >
 > **MSPR Bloc 4 — RNCP35584 — EPSI**
 
+## Démo en ligne
+
+**https://voundipaulyvan-art.github.io/FuturKawa/**
+
+Identifiants : `admin@futurekawa.com` / `admin123`
+
+La démo publique contient uniquement le frontend React. Les backends, PostgreSQL et MQTT y sont remplacés par une API simulée dans le navigateur ([`Frontend/src/demo/demoApi.js`](Frontend/src/demo/demoApi.js)) qui reprend les réponses du backend siège. Les capteurs IoT sont simulés : de nouvelles mesures arrivent toutes les 10 secondes, et une valeur hors seuil déclenche une alerte. Les modifications sont réinitialisées au rechargement de la page.
+
+Pour lancer cette version en local :
+
+```bash
+cd Frontend
+npm install
+VITE_DEMO_MODE=true npm run dev
+```
+
+Le déploiement est automatique à chaque push sur `main` (workflow [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml)).
+
 ---
 
 ##  Équipe

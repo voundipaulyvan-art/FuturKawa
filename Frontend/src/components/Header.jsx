@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router-dom';
+import { IS_DEMO } from '../api/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import NotificationBell from './NotificationBell.jsx';
 
@@ -23,6 +24,17 @@ export default function Header() {
         <strong>{title}</strong>
       </div>
       <div className="header-actions">
+        {IS_DEMO && (
+          <a
+            className="demo-badge"
+            href="https://github.com/voundipaulyvan-art/FuturKawa"
+            target="_blank"
+            rel="noreferrer"
+            title="Version de démonstration : données et capteurs simulés. Voir le code source sur GitHub."
+          >
+            Démo · données simulées
+          </a>
+        )}
         <div className="header-user">
           <span className="user-avatar">A</span>
           <div>

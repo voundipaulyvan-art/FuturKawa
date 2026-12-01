@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import StatCard from '../components/StatCard.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import { IS_DEMO, getCountryMeasures } from '../api/api.js';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -51,9 +52,8 @@ export default function Sensors() {
     if (!apiBase) return;
     setLoading(true);
     try {
-      const response = await fetch(`${apiBase}/api/mesures`);
-      const json = await response.json();
-      setMeasures(json.data ?? []);
+      const response = await getCountryMeasures(apiBase);
+      setMeasures(response.data.data ?? []);
       setLastRefresh(new Date());
       setError('');
     } catch {
@@ -154,18 +154,22 @@ export default function Sensors() {
           </p>
         </div>
         <div className="button-row">
-          <a className="secondary-button" href="http://localhost:3000/api-docs/" target="_blank" rel="noreferrer">
-            Swagger Siège
-          </a>
-            <a className="secondary-button" href="http://localhost:3001/api-docs/" target="_blank" rel="noreferrer">
-            Swagger Brésil
-          </a>
-            <a className="secondary-button" href="http://localhost:3002/api-docs/" target="_blank" rel="noreferrer">
-            Swagger Équateur
-          </a>
-          <a className="secondary-button" href="http://localhost:3003/api-docs/" target="_blank" rel="noreferrer">
-            Swagger Colombie
-          </a>
+          {!IS_DEMO && (
+            <>
+              <a className="secondary-button" href="http://localhost:3000/api-docs/" target="_blank" rel="noreferrer">
+                Swagger Siège
+              </a>
+              <a className="secondary-button" href="http://localhost:3001/api-docs/" target="_blank" rel="noreferrer">
+                Swagger Brésil
+              </a>
+              <a className="secondary-button" href="http://localhost:3002/api-docs/" target="_blank" rel="noreferrer">
+                Swagger Équateur
+              </a>
+              <a className="secondary-button" href="http://localhost:3003/api-docs/" target="_blank" rel="noreferrer">
+                Swagger Colombie
+              </a>
+            </>
+          )}
           <select
             value={country}
             onChange={(e) => setCountry(e.target.value)}

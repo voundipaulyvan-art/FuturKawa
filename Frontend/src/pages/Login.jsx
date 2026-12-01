@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { IS_DEMO } from '../api/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+
+const DEMO_CREDENTIALS = { email: 'admin@futurekawa.com', password: 'admin123' };
 
 export default function Login() {
   const [credentials, setCredentials] = useState({ email: '', password: '' });
@@ -74,7 +77,20 @@ export default function Login() {
           <button className="login-button" type="submit">Se connecter</button>
         </form>
 
-        <p className="login-help">Compte de démonstration FutureKawa</p>
+        {IS_DEMO ? (
+          <div className="demo-login-hint">
+            <p>
+              <strong>Démo en ligne</strong> — données et capteurs IoT simulés.
+              <br />
+              Email : <code>{DEMO_CREDENTIALS.email}</code> · Mot de passe : <code>{DEMO_CREDENTIALS.password}</code>
+            </p>
+            <button className="secondary-button" type="button" onClick={() => setCredentials(DEMO_CREDENTIALS)}>
+              Remplir les identifiants
+            </button>
+          </div>
+        ) : (
+          <p className="login-help">Compte de démonstration FutureKawa</p>
+        )}
       </section>
       <aside className="login-visual" aria-hidden="true">
         <div className="coffee-orbit coffee-orbit-one" />

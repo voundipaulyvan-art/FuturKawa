@@ -1229,3 +1229,50 @@ dd {
     height: 330px;
   }
 }
+
+/* ---------- Mode démo (version publique en ligne) ---------- */
+.demo-badge {
+  padding: 7px 11px;
+  border: 1px solid #f1d9a8;
+  border-radius: 999px;
+  background: #fff8e8;
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.demo-badge:hover {
+  background: #fdefcf;
+}
+
+.demo-login-hint {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px solid #dbe5d8;
+  border-radius: 10px;
+  background: #f5f9f5;
+  color: #354838;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.demo-login-hint p {
+  margin: 0;
+}
+
+.demo-login-hint code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #e5eee6;
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .demo-badge {
+    display: none;
+  }
+}
